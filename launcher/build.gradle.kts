@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    `maven-publish`
 }
 
 android {
@@ -15,6 +16,11 @@ android {
     resourcePrefix = "vrlauncher_"
     buildFeatures {
         viewBinding = true
+    }
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -34,4 +40,16 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
+}
+
+// JitPack runs publishToMavenLocal and serves this as com.github.vivekkumar9798:VRLauncherRestriction:<tag>.
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = "com.github.vivekkumar9798"
+            artifactId = "VRLauncherRestriction"
+            version = providers.environmentVariable("VERSION").getOrElse("0.1.1")
+            afterEvaluate { from(components["release"]) }
+        }
+    }
 }

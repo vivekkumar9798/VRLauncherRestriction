@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
+  <a href="https://jitpack.io/#vivekkumar9798/VRLauncherRestriction"><img src="https://jitpack.io/v/vivekkumar9798/VRLauncherRestriction.svg" alt="JitPack" /></a>
   <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0+" />
   <img src="https://img.shields.io/badge/Full%20lock-Android%209%2B-FF9466" alt="Full lock on Android 9+" />
   <img src="https://img.shields.io/badge/Kotlin-explicit%20API-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
-  <img src="https://img.shields.io/badge/dependencies-1-14545C" alt="One dependency" />
+  <img src="https://img.shields.io/badge/kiosk%20mode-Device%20Owner-14545C" alt="Kiosk mode with Device Owner" />
   <img src="https://img.shields.io/badge/unit%20tests-75%20passing-2EA043" alt="75 unit tests passing" />
   <img src="https://img.shields.io/badge/flow%20checks-83%2F83-2EA043" alt="83 of 83 flow checks" />
 </p>
@@ -23,7 +24,7 @@
 
 ---
 
-**VRLauncher** is an Android library that turns a phone into a locked device: only the apps you allow can run. Add the `launcher` module, call one line, and the phone locks. The library brings its own home screen, admin PIN, admin panel, setup screen and deep links. You add nothing to your manifest.
+**VRLauncher** is an Android **kiosk mode** and **lockdown launcher** library: it turns a phone into a locked device where only the apps you allow can run. It uses Android's own **Device Owner** and **Lock Task mode** (the same tools MDM and COSU kiosks use), so it suits kiosks, shop and delivery devices, exam phones, kids' phones and single-purpose company devices. Add the `launcher` module, call one line, and the phone locks. The library brings its own home screen, admin PIN, admin panel, setup screen and deep links. You add nothing to your manifest.
 
 <table>
 <tr>
@@ -53,7 +54,7 @@ VRLauncher.lock(this)
 VRLauncher.lock(this, "com.google.android.calculator")
 ```
 
-Framework Views only. The one runtime dependency is `kotlinx-coroutines-core`. Minimum SDK 24.
+Framework Views only. Runtime dependencies: `kotlinx-coroutines-core` and the tiny ViewBinding runtime. Minimum SDK 24.
 
 </td>
 </tr>
@@ -63,19 +64,32 @@ Framework Views only. The one runtime dependency is `kotlinx-coroutines-core`. M
 
 ## ⚡ Quick start
 
-1. Copy the `launcher` folder into your project and add it to `settings.gradle.kts`:
+1. Add JitPack to `settings.gradle.kts`:
 
    ```kotlin
-   include(":launcher")
+   dependencyResolutionManagement {
+       repositories {
+           google()
+           mavenCentral()
+           maven("https://jitpack.io")
+       }
+   }
    ```
 
-2. Depend on it from your app module:
+2. Add the dependency to your app module:
 
    ```kotlin
    dependencies {
-       implementation(project(":launcher"))
+       implementation("com.github.vivekkumar9798:VRLauncherRestriction:v0.1.1")
    }
    ```
+
+   <details>
+   <summary>Or use the module from source</summary>
+
+   Copy the `launcher` folder into your project, add `include(":launcher")` to `settings.gradle.kts`, and use `implementation(project(":launcher"))`.
+
+   </details>
 
 3. Call `VRLauncher.lock(this)` in your first Activity. The first call asks for an admin PIN.
 
@@ -316,3 +330,5 @@ docs/       plan, GIFs, screenshots and banner
 ```
 
 <p align="center"><sub>Built with Kotlin and framework Views · No ads, no tracking, no network access</sub></p>
+
+<p align="center"><sub>Keywords: Android kiosk mode, kiosk launcher, lockdown launcher, Device Owner, Lock Task mode, COSU, single app mode, app whitelist, MDM, parental control</sub></p>
