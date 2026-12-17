@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="VRLauncher: lock an Android phone to approved apps with one line of code">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#14545C"/>
+      <stop offset="1" stop-color="#08202B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF9466" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FF9466" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="type"><rect x="0" y="0" width="0" height="60">
+      <animate attributeName="width" values="0;520;520;0" keyTimes="0;0.35;0.85;1" dur="6s" repeatCount="indefinite"/>
+    </rect></clipPath>
+    <style>
+      .t { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #fff; }
+      .soft { fill: #C4DADD; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .tile { fill: #fff; fill-opacity: 0.10; }
+      .float1 { animation: float 5s ease-in-out infinite; }
+      .float2 { animation: float 6s ease-in-out -2s infinite; }
+      .float3 { animation: float 7s ease-in-out -4s infinite; }
+      .ring { transform-origin: 1010px 210px; animation: pulse 2.8s ease-out infinite; }
+      .ring2 { transform-origin: 1010px 210px; animation: pulse 2.8s ease-out -1.4s infinite; }
+      .caret { animation: blink 1s steps(1) infinite; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+      @keyframes pulse { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(1.7); opacity: 0; } }
+      @keyframes blink { 50% { opacity: 0; } }
+    </style>
+  </defs>
+
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <circle cx="1010" cy="210" r="210" fill="url(#glow)"/>
+
+  <!-- Floating app tiles: two allowed, one blocked -->
+  <g class="float1"><rect x="800" y="70" width="84" height="84" rx="20" class="tile"/>
+    <circle cx="842" cy="112" r="20" fill="#7FB8FF"/></g>
+  <g class="float2"><rect x="1150" y="250" width="84" height="84" rx="20" class="tile"/>
+    <rect x="1172" y="276" width="40" height="32" rx="8" fill="#FF5A5A"/>
+    <path d="M1187 284 l12 8 l-12 8z" fill="#fff"/></g>
+  <g class="float3" opacity="0.55"><rect x="830" y="280" width="84" height="84" rx="20" class="tile"/>
+    <circle cx="872" cy="322" r="20" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M858 336 l28 -28" stroke="#fff" stroke-width="4"/></g>
+
+  <!-- Shield with pulse rings -->
+  <circle class="ring" cx="1010" cy="210" r="80" fill="none" stroke="#FF9466" stroke-width="3"/>
+  <circle class="ring2" cx="1010" cy="210" r="80" fill="none" stroke="#FF9466" stroke-width="3"/>
+  <circle cx="1010" cy="210" r="80" fill="#fff" fill-opacity="0.12"/>
+  <g transform="translate(962 162) scale(4)">
+    <path fill="#FF9466" fill-rule="evenodd" d="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5L12,1zM10,17l-4,-4 1.41,-1.41L10,14.17l6.59,-6.59L18,9l-8,8z"/>
+  </g>
+
+  <text x="72" y="140" class="t" font-size="76" font-weight="700">VRLauncher</text>
+  <text x="74" y="190" class="t soft" font-size="27">Lock an Android phone to the apps you approve.</text>
+  <text x="74" y="226" class="t soft" font-size="27">One line of code. Its own home screen, PIN and admin panel.</text>
+
+  <!-- Typing code pill -->
+  <rect x="72" y="270" width="600" height="64" rx="32" fill="#000" fill-opacity="0.28" stroke="#FF9466" stroke-opacity="0.5"/>
+  <g transform="translate(104 284)">
+    <g clip-path="url(#type)">
+      <text x="0" y="28" class="t mono" font-size="26"><tspan fill="#FF9466">VRLauncher</tspan>.lock(<tspan fill="#9FE3C1">this</tspan>)<tspan class="soft">  // done</tspan></text>
+    </g>
+  </g>
+  <text x="74" y="380" class="t soft" font-size="20" opacity="0.8">Device Owner + Lock Task on Android 9+  ·  Basic home-app mode on Android 7+</text>
+</svg>
