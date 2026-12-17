@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:id="@+id/vrlauncher_shield"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/vrlauncher_circle_shape"
+            android:importantForAccessibility="no"
+            android:padding="20dp"
+            android:src="@drawable/vrlauncher_ic_shield"
+            android:tint="@color/vrlauncher_accent" />
+
+        <TextView
+            android:id="@+id/vrlauncher_title"
+            style="@style/vrlauncher_Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/vrlauncher_setup_title" />
+
+        <TextView
+            android:id="@+id/vrlauncher_message"
+            style="@style/vrlauncher_Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:minLines="4"
+            android:text="@string/vrlauncher_setup_message" />
+
+        <io.github.vivekkumar9798.launcher.ui.PinPadView
+            android:id="@+id/vrlauncher_pad"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:id="@+id/vrlauncher_checks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/vrlauncher_check_pin"
+                layout="@layout/vrlauncher_check_row" />
+
+            <include
+                android:id="@+id/vrlauncher_check_full"
+                layout="@layout/vrlauncher_check_row" />
+
+            <include
+                android:id="@+id/vrlauncher_check_home"
+                layout="@layout/vrlauncher_check_row" />
+
+            <Button
+                android:id="@+id/vrlauncher_use_basic"
+                style="@style/vrlauncher_Button"
+                android:layout_width="match_parent"
+                android:layout_marginTop="14dp" />
+
+            <TextView
+                android:id="@+id/vrlauncher_full_help"
+                style="@style/vrlauncher_Tab"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:layout_weight="0"
+                android:text="@string/vrlauncher_full_how" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

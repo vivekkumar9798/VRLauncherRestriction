@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/vrlauncher_home"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp">
+
+        <TextView
+            android:id="@+id/vrlauncher_state"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/vrlauncher_tile_shape"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/vrlauncher_text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/vrlauncher_battery"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/vrlauncher_tile_shape"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/vrlauncher_text"
+            android:textSize="14sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <io.github.vivekkumar9798.launcher.ui.HoldButton
+            android:id="@+id/vrlauncher_admin"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@string/vrlauncher_admin_button"
+            android:padding="16dp"
+            android:src="@drawable/vrlauncher_ic_shield" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/vrlauncher_clock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="20dp"
+        android:paddingBottom="28dp">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-light"
+            android:format12Hour="h:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:textColor="@color/vrlauncher_text"
+            android:textSize="80sp" />
+
+        <TextClock
+            android:id="@+id/vrlauncher_date"
+            style="@style/vrlauncher_Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/vrlauncher_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/vrlauncher_tile_shape"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/vrlauncher_status"
+            style="@style/vrlauncher_Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/vrlauncher_ic_warning"
+            android:drawablePadding="14dp"
+            android:drawableTint="@color/vrlauncher_accent"
+            android:gravity="center_vertical"
+            android:textColor="@color/vrlauncher_text" />
+
+        <Button
+            android:id="@+id/vrlauncher_lock_again"
+            style="@style/vrlauncher_Button"
+            android:layout_width="match_parent"
+            android:layout_marginTop="14dp"
+            android:text="@string/vrlauncher_lock_again"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <GridView
+        android:id="@+id/vrlauncher_apps"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:columnWidth="104dp"
+        android:horizontalSpacing="12dp"
+        android:layoutAnimation="@anim/vrlauncher_grid_in"
+        android:listSelector="@android:color/transparent"
+        android:numColumns="auto_fit"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp"
+        android:stretchMode="columnWidth"
+        android:verticalSpacing="12dp" />
+
+    <TextView
+        android:id="@+id/vrlauncher_emergency"
+        style="@style/vrlauncher_Tab"
+        android:layout_width="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp"
+        android:layout_weight="0"
+        android:drawableStart="@drawable/vrlauncher_ic_call"
+        android:drawablePadding="10dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="24dp"
+        android:text="@string/vrlauncher_emergency"
+        android:visibility="gone" />
+</LinearLayout>

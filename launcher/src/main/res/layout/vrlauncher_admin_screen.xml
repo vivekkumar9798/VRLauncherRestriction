@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/vrlauncher_admin_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="20dp">
+
+        <ImageButton
+            android:id="@+id/vrlauncher_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/vrlauncher_key"
+            android:contentDescription="@string/vrlauncher_back"
+            android:src="@drawable/vrlauncher_ic_back" />
+
+        <TextView
+            style="@style/vrlauncher_Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:text="@string/vrlauncher_manage" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="20dp">
+
+        <TextView
+            android:id="@+id/vrlauncher_tab_apps"
+            style="@style/vrlauncher_Tab"
+            android:layout_marginEnd="5dp"
+            android:text="@string/vrlauncher_tab_apps" />
+
+        <TextView
+            android:id="@+id/vrlauncher_tab_features"
+            style="@style/vrlauncher_Tab"
+            android:layout_marginStart="5dp"
+            android:text="@string/vrlauncher_tab_features" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/vrlauncher_apps_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <EditText
+            android:id="@+id/vrlauncher_search"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/vrlauncher_tile_shape"
+            android:drawableStart="@drawable/vrlauncher_ic_search"
+            android:drawablePadding="12dp"
+            android:hint="@string/vrlauncher_search"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/vrlauncher_text"
+            android:textColorHint="@color/vrlauncher_text_soft"
+            android:textSize="16sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ListView
+                android:id="@+id/vrlauncher_app_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="10dp"
+                android:listSelector="@android:color/transparent"
+                android:paddingStart="20dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="24dp"
+                android:scrollbars="none" />
+
+            <TextView
+                android:id="@+id/vrlauncher_empty"
+                style="@style/vrlauncher_Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="@string/vrlauncher_no_apps"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/vrlauncher_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/vrlauncher_features_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/vrlauncher_features"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device Owner has the other policies used here without listing them. -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- Android 9 asks for this before setCameraDisabled, even from a Device Owner. -->
+        <disable-camera />
+    </uses-policies>
+</device-admin>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vrlauncher_top">#14545C</color>
+    <color name="vrlauncher_bottom">#08202B</color>
+    <color name="vrlauncher_sheet">#103843</color>
+    <color name="vrlauncher_text">#FFFFFF</color>
+    <color name="vrlauncher_text_soft">#C4DADD</color>
+    <color name="vrlauncher_accent">#FF9466</color>
+    <color name="vrlauncher_on_accent">#2B1005</color>
+    <color name="vrlauncher_tile">#24FFFFFF</color>
+</resources>

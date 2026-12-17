@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">VRLauncherRestriction</string>
+    <string name="locked_title">Phone is locked</string>
+    <string name="locked_message">Only approved apps can run. Press Home to see them.</string>
+    <string name="basic_title">Home screen only</string>
+    <string name="basic_message">This app is not Device Owner, so the phone is not fully locked.</string>
+    <string name="open_title">Phone is not locked</string>
+    <string name="open_message">Finish the setup to lock this phone.</string>
+</resources>

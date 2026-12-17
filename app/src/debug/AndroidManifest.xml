@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets adb remove Device Owner while testing: adb shell dpm remove-active-admin -->
+    <application android:testOnly="true">
+
+        <activity
+            android:name=".OpenLinkActivity"
+            android:exported="true" />
+
+        <provider
+            android:name=".HomeCrasher"
+            android:authorities="${applicationId}.homecrasher"
+            android:exported="false" />
+    </application>
+</manifest>

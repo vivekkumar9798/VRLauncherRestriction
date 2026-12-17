@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>VRLauncher lock plan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceef2);--soft:light-dark(#4a5160,#adb4c2);--line:light-dark(#d5d8de,#333a46);--blue:light-dark(#0b4f8a,#7dbcf0);--field:#0b4f8a;--red:light-dark(#c1121f,#ff7d85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+section,header,nav{padding-inline:max(5vw,16px)}
+section>*,header>*{max-width:1180px;margin-inline:auto}
+header{background:var(--field);color:#fff;padding-block:clamp(28px,5vw,64px)}
+header>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;margin:0 0 18px;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.15;font-weight:600;margin-block:0 16px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p,li{max-width:68ch}section>p{max-width:1180px}
+p{margin:0 0 14px}
+nav{display:flex;gap:22px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:2}
+nav a{flex:none;padding:13px 0;color:var(--blue);text-decoration:none;font-size:15px}
+a{color:var(--blue)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section{padding-block:clamp(34px,5vw,64px);border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.demo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center}
+.phone{background:#10131a;border-radius:30px;padding:10px;aspect-ratio:1/2}
+.screen{background:#f4f1ea;color:#10131a;border-radius:21px;height:100%;padding:18px 12px;display:flex;flex-direction:column}
+.screen b{font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin-top:16px;font-size:13px;text-align:center;line-height:1.25}
+#grid i{display:block;width:46px;height:46px;border-radius:13px;margin:0 auto 4px;color:#fff;font:600 21px/46px Literata,serif}
+#msg{margin-top:auto;font-size:13px;text-align:center}
+.sw{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-bottom:1px solid #ffffff44;cursor:pointer}
+.sw input{width:24px;height:24px;accent-color:#c1121f}
+.note{font-size:14px;margin-top:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-size:15px}
+pre{overflow-x:auto;background:light-dark(#f3f4f6,#191e27);padding:18px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:0 0 16px}
+code{font:.88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+ol,ul{padding-left:22px;margin:0 0 14px}li{margin-bottom:8px}
+.ph{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:8px 32px;padding:18px 0;border-top:1px solid var(--line)}
+.ph p{margin:0 0 6px}.ok{color:var(--soft)}
+.red{color:var(--red);font-weight:600}
+@media(max-width:860px){header>div,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ph{grid-template-columns:minmax(0,1fr)}.demo{grid-template-columns:150px minmax(0,1fr);gap:16px}.phone{border-radius:24px;padding:7px}.screen{border-radius:18px;padding:14px 8px}
+.stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style></head><body>
+
+<header><div>
+<div>
+<h1>Only the apps you allow will run on the phone</h1>
+<p>Our app becomes the phone's home screen and uses Android's own lock system to block everything else. A reusable module does this work: add it to any app, call one method, and the restrictions apply.</p>
+<p><strong>Know this first:</strong> a full lock cannot be granted through a normal permission popup. The app must be made the <strong>Device Owner</strong>, which is a one-time setup on the phone.</p>
+<p>Status: approved with the defaults on 16 December 2026. All five phases are built and tested on emulators: Android 7 (Basic mode), 9, 11 and 15. Not yet tested: real phones, QR setup and Play Protect.</p>
+</div>
+<div>
+<div class="demo">
+<div class="phone"><div class="screen"><b>Home</b><div id="grid"></div><div id="msg" role="status"></div></div></div>
+<div><h3>Admin: allowed apps</h3><div id="sws"></div></div>
+</div>
+<p class="note">Demo: change a switch to see the home screen update. The apps are examples only.</p>
+</div>
+</div></header>
+
+<nav aria-label="Sections"><a href="#oneline">One-line setup</a><a href="#permissions">Permissions</a><a href="#links">Deep links</a><a href="#modes">Two modes</a><a href="#approach">Approach</a><a href="#blocked">What is blocked</a><a href="#setup">Setup</a><a href="#module">Module</a><a href="#screens">Screens</a><a href="#phases">Phases</a><a href="#risks">Risks</a><a href="#decisions">Your decisions</a></nav>
+
+<section id="oneline">
+<h2>Add the module, call one line, and the phone locks</h2>
+<div class="two">
+<div>
+<pre><code>// In your first Activity
+VRLauncher.lock(this)</code></pre>
+<p>With no list, only your own app can run. To allow other apps, name them in the same line:</p>
+<pre><code>VRLauncher.lock(this,
+  "com.google.android.calculator",
+  "com.google.android.apps.maps")</code></pre>
+<p>You add nothing to your manifest. The library brings its own admin receiver, home screen and admin screens.</p>
+</div>
+<div><h3>What that line does</h3>
+<ol>
+<li><strong>First time only:</strong> asks the admin to create a PIN, so there is always a way out.</li>
+<li><strong>If the app is Device Owner:</strong> applies every restriction and locks the phone, with no permission popup.</li>
+<li><strong>If it is not:</strong> shows what is missing for Full lock and offers Basic mode, which opens the "Default home app" popup. It always reports that the phone is not fully locked.</li>
+<li><strong>After a reboot:</strong> the lock returns by itself.</li>
+</ol>
+<p><span class="red">One limit:</span> no line of code can make an app Device Owner. Android requires the one-time QR or USB setup first. Adding the library without calling <code>lock()</code> changes nothing on the phone.</p></div>
+</div>
+</section>
+
+<section id="permissions">
+<h2>Full lock needs one special permission and no runtime popups</h2>
+<h3>What our app needs</h3>
+<table class="stack"><thead><tr><th>Permission</th><th>Why</th><th>How it is granted</th></tr></thead><tbody>
+<tr><td>Device Owner</td><td data-l="Why">Full lock and all restrictions</td><td data-l="Granted">One-time QR or USB setup, not a popup</td></tr>
+<tr><td>Default home app (<code>ROLE_HOME</code>)</td><td data-l="Why">Basic mode: our app opens on the Home button</td><td data-l="Granted">System popup on Android 10 and later; the home app settings screen on older versions. Not needed in Full lock.</td></tr>
+<tr><td><code>BIND_DEVICE_ADMIN</code></td><td data-l="Why">Ensures only Android can call our admin receiver</td><td data-l="Granted">Already in the library manifest; the user sees nothing</td></tr>
+<tr><td><code>&lt;queries&gt;</code> for launcher apps</td><td data-l="Why">Shows installed apps in the admin panel</td><td data-l="Granted">Already in the library manifest; the user sees nothing</td></tr>
+<tr><td><code>READ_PHONE_STATE</code></td><td data-l="Why">"Return to call": after Home during a call, the home screen leads back to the call screen</td><td data-l="Granted">By Device Owner during Full lock, no popup; a host app can remove it from its manifest</td></tr>
+</tbody></table>
+<p style="margin-top:18px"><strong>We will not ask for:</strong> display over other apps, Usage Access, Accessibility, notification access, location, or contacts. The only phone permission is <code>READ_PHONE_STATE</code> above, added on 17 December 2026 at your request.</p>
+<h3 style="margin-top:28px">Permissions of the apps you allow</h3>
+<p>An allowed app may need its own permissions, such as camera for a scanner. As Device Owner, the module can set these for each app, and the admin panel will offer three choices:</p>
+<table class="stack"><thead><tr><th>Choice</th><th>Result</th></tr></thead><tbody>
+<tr><td>Ask (default)</td><td>The app shows Android's normal permission popup</td></tr>
+<tr><td>Allow</td><td>Granted without a popup, and the user cannot change it</td></tr>
+<tr><td>Deny</td><td>Refused without a popup, and the user cannot change it</td></tr>
+</tbody></table>
+<pre style="margin-top:18px"><code>launcher.setPermission("com.example.scanner",
+  Manifest.permission.CAMERA, PermissionChoice.ALLOW)</code></pre>
+<p>On Android 12 and later, Android can refuse "Allow" for camera, microphone, location and similar sensor permissions, depending on how the phone was set up. The module will then report it, and the app falls back to "Ask". These choices are not available in Basic mode.</p>
+</section>
+
+<section id="links">
+<h2>Deep links work inside the module, but never bypass the lock</h2>
+<p>The library registers its own links using your app's ID as the scheme, so two apps with this module do not clash. You add nothing to your manifest for these:</p>
+<table class="stack"><thead><tr><th>Link</th><th>What it does</th><th>PIN needed</th></tr></thead><tbody>
+<tr><td><code>com.your.app://launcher/home</code></td><td data-l="Does">Opens the launcher home screen</td><td data-l="PIN">No</td></tr>
+<tr><td><code>com.your.app://launcher/open?app=PACKAGE</code></td><td data-l="Does">Opens that app, only if it is allowed</td><td data-l="PIN">No</td></tr>
+<tr><td><code>com.your.app://launcher/admin</code></td><td data-l="Does">Opens the admin panel</td><td data-l="PIN">Yes</td></tr>
+<tr><td><code>com.your.app://launcher/allow?app=PACKAGE</code></td><td data-l="Does">Asks the admin to confirm, then allows that app</td><td data-l="PIN">Yes</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:26px">
+<div><h3>Opening other links from your code</h3>
+<pre><code>when (launcher.openLink(activity, uri)) {
+  LinkResult.OPENED -> Unit
+  LinkResult.BLOCKED -> showMessage()
+  LinkResult.NO_APP -> showMessage()
+}</code></pre>
+<p>In Full lock, a link tapped inside an allowed app opens only if the app that handles it is also allowed. A web link does not open a browser unless the browser is on your list.</p></div>
+<div><h3>Your app's own links</h3><p>Existing deep links to your own screens keep working, because your app is always allowed. Verified <code>https</code> links still need your domain and an <code>assetlinks.json</code> file on your website, so those stay in your app.</p>
+<p><span class="red">Safety rule:</span> any app or web page can send a link. No link can unlock the phone, remove the lock or change the policy without the admin PIN, and invalid links are ignored.</p></div>
+</div>
+</section>
+
+<section id="modes">
+<h2>Full lock is a real lock; Basic mode is only a launcher</h2>
+<p>The module checks which level of control it has on the phone and reports it clearly to the app. Basic mode is never shown as "locked".</p>
+<table class="stack"><thead><tr><th></th><th>Full lock (recommended)</th><th>Basic mode</th></tr></thead><tbody>
+<tr><td>How it is granted</td><td data-l="Full">One-time Device Owner setup</td><td data-l="Basic">The system's "Default home app" popup</td></tr>
+<tr><td>Other apps</td><td data-l="Full">Blocked by Android itself</td><td data-l="Basic">Hidden from the home screen, but can still be opened</td></tr>
+<tr><td>Recents and notification shade</td><td data-l="Full">Blocked</td><td data-l="Basic">Still available</td></tr>
+<tr><td>Changing the launcher</td><td data-l="Full">The user cannot change it</td><td data-l="Basic">The user can change it in Settings</td></tr>
+<tr><td>Android version</td><td data-l="Full">9 (API 28) or later</td><td data-l="Basic">7 (API 24) or later</td></tr>
+</tbody></table>
+</section>
+
+<section id="approach">
+<h2>We will use Android's Lock Task mode, not overlays</h2>
+<div class="two">
+<div><h3>Chosen: Device Owner with Lock Task</h3><p>We give Android the list of allowed apps, and the system refuses to run anything outside it. No constant background checking is needed.</p></div>
+<div><h3>Rejected: Usage Access with an overlay</h3><p>In FirstPhoneLicense, <code>AppScreeningService</code> checks every 500 ms and covers blocked apps with an overlay. A blocked app can appear briefly, the loop uses battery, and the lock fails if the service stops.</p></div>
+<div><h3>Rejected: Accessibility Service</h3><p>The user can turn it off in Settings, and Google Play requires a separate declaration and disclosure for it.</p></div>
+<div><h3>Rejected: suspending every app</h3><p>A note in your existing code says this triggers the "Blocked by work policy" popup. With our home screen, blocked apps have no icon to tap.</p></div>
+</div>
+</section>
+
+<section id="blocked">
+<h2>What Full lock blocks</h2>
+<table class="stack"><thead><tr><th>Item</th><th>Default</th><th>How</th></tr></thead><tbody>
+<tr><td>Apps not on the list, Settings, Play Store</td><td>Blocked</td><td><code>setLockTaskPackages</code></td></tr>
+<tr><td>Recents and notification shade</td><td>Blocked</td><td><code>setLockTaskFeatures</code></td></tr>
+<tr><td>Home button</td><td>On, returns to our home screen</td><td><code>LOCK_TASK_FEATURE_HOME</code></td></tr>
+<tr><td>Status bar and navigation bar</td><td>Hidden in your app and on our screens. In other allowed apps the status bar is blank, but the Home control stays visible so the user can leave the app.</td><td>Immersive mode, and <code>LOCK_TASK_FEATURE_SYSTEM_INFO</code> off</td></tr>
+<tr><td>Power menu</td><td>On, so the phone can be turned off</td><td><code>LOCK_TASK_FEATURE_GLOBAL_ACTIONS</code></td></tr>
+<tr><td>Screen lock (PIN or pattern)</td><td>On</td><td><code>LOCK_TASK_FEATURE_KEYGUARD</code></td></tr>
+<tr><td>Setting another launcher</td><td>Blocked</td><td><code>addPersistentPreferredActivity</code></td></tr>
+<tr><td>Uninstalling our app</td><td>Blocked</td><td><code>setUninstallBlocked</code></td></tr>
+<tr><td>Safe mode, adding users, factory reset from Settings</td><td>Blocked</td><td>User restrictions</td></tr>
+<tr><td>Camera, Bluetooth, screenshots, volume, USB</td><td>Allowed, each with its own switch</td><td>Policy options</td></tr>
+</tbody></table>
+<p style="margin-top:18px"><span class="red">Emergency calls:</span> emergency numbers must work while the phone is locked. Google's Lock Task page gives no guidance on calls, so we will check this on a real phone and will not release until it passes. Testing will not place real calls to emergency services.</p>
+</section>
+
+<section id="setup">
+<h2>Two ways to make the app Device Owner</h2>
+<div class="two">
+<div><h3>Development: USB cable</h3><p>The phone must have no Google or other accounts on it. Then run one command:</p>
+<pre><code>adb shell dpm set-device-owner \
+  com.vrlauncherrestriction/&lt;AdminReceiver&gt;</code></pre>
+<p>The debug build will be marked <code>testOnly</code>, so Device Owner can be removed over adb after testing without a factory reset.</p></div>
+<div><h3>Real users: QR code</h3><p>The user scans a QR code from the welcome screen of a factory-reset phone. Android then installs the app and makes it the owner.</p>
+<p><span class="red">Biggest risk:</span> Play Protect may block the app during enrolment if it is not on Google's approved list. Developers have reported this on Android 15 and later, so we will test QR setup early, in Phase 2. If it is blocked, the options are USB setup or Google's Android Management API.</p></div>
+</div>
+</section>
+
+<section id="module">
+<h2>One library module and one small sample app</h2>
+<div class="two">
+<div>
+<pre><code>VRLauncherRestriction/
+├─ launcher/          the library
+│  ├─ VRLauncher      public entry point
+│  ├─ model/          LockPolicy, LockState
+│  ├─ engine/         policy logic
+│  ├─ platform/       Android system calls
+│  ├─ store/          saved policy and PIN
+│  ├─ link/           deep link checks and routing
+│  ├─ admin/          DeviceAdminReceiver
+│  └─ ui/             home, PIN, admin, setup
+└─ app/               sample: one line</code></pre>
+<p>This follows your <code>VRPermission</code> library: API 24 and later, explicit API mode, and ready for JitPack. Package: <code>io.github.vivekkumar9798.launcher</code>.</p>
+<p>The <code>engine</code> package stays independent of Android, so its rules can be tested without a phone.</p>
+<p>The library home screen stays disabled until <code>lock()</code> is called, so adding the library does not turn an app into a launcher by accident. You can also use your own home screen.</p>
+</div>
+<div>
+<pre><code>// Only when you need more control
+val launcher = VRLauncher.get(context)
+
+launcher.lock(
+  activity,
+  LockPolicy(
+    allowedApps = setOf(
+      "com.google.android.calculator"),
+    camera = true,
+    bluetooth = false,
+    screenshots = false
+  )
+)
+
+launcher.allowApp("com.example.app")
+launcher.blockApp("com.example.app")
+launcher.unlock()        // temporary
+launcher.resumeLock(this) // end the pause
+launcher.release()       // back to normal
+
+launcher.state.collect { state -> }
+// FullLocked, BasicOnly, Unlocked,
+// SetupNeeded(reason), Failed(steps)</code></pre>
+<p>The final API may change slightly during Phase 1.</p>
+</div>
+</div>
+<h3>Three rules the code will follow</h3>
+<ul>
+<li><strong>One source for the policy.</strong> In the existing app, the allow list, restrictions and Lock Task list are changed from different files. Here, <code>LockPolicy</code> is the only source.</li>
+<li><strong>Failures are reported.</strong> If a restriction cannot be applied, <code>Failed</code> names it instead of only writing to the log.</li>
+<li><strong>Release is complete.</strong> The module removes exactly what it applied, and the phone returns to normal after <code>release()</code>.</li>
+</ul>
+</section>
+
+<section id="screens">
+<h2>The library includes four ready-made screens</h2>
+<div class="two">
+<div><h3>Setup</h3><p>Shows whether the phone is ready for Full lock and what is still missing. The admin PIN is created here.</p></div>
+<div><h3>Home</h3><p>A grid of allowed apps only, with the time and battery level. The Back button does nothing.</p></div>
+<div><h3>Admin PIN</h3><p>Opens by pressing and holding one corner of the home screen. The PIN is stored as a hash, and each wrong attempt increases the waiting time.</p></div>
+<div><h3>Admin panel</h3><p>Allow or block apps, set their permissions, change switches such as camera, unlock temporarily, or remove the lock completely.</p></div>
+</div>
+</section>
+
+<section id="phases">
+<h2>Five phases, each with a result you can check</h2>
+<div id="ph"></div>
+</section>
+
+<section id="risks">
+<h2>What could go wrong, and how we handle it</h2>
+<table class="stack"><thead><tr><th>Problem</th><th>Solution</th></tr></thead><tbody>
+<tr><td>The admin PIN is forgotten</td><td>There is no bypass. The phone must be factory reset from recovery mode. The app shows this warning when the PIN is created.</td></tr>
+<tr><td>The home screen keeps crashing</td><td>After three crashes in a short time, a simple safe screen opens with only the admin PIN.</td></tr>
+<tr><td>An allowed app depends on another app (login, maps, file picker)</td><td>That screen may be blocked. Your existing code had this problem with Maps and Google Play services. The admin panel will have a separate list of "helper apps".</td></tr>
+<tr><td>An allowed app gives access to other content, such as a browser</td><td>The lock does not filter content inside an app. If a browser is allowed, the web is open.</td></tr>
+<tr><td>Realme, Xiaomi and Samsung phones behave differently</td><td>We test on Realme first. Other brands will not be listed as supported until they are tested.</td></tr>
+<tr><td>Google Play review</td><td>To list installed apps, we will use <code>&lt;queries&gt;</code> first rather than <code>QUERY_ALL_PACKAGES</code>. Google's permitted uses do not mention launchers.</td></tr>
+</tbody></table>
+<h3 style="margin-top:28px">Not in the first version</h3>
+<p>Remote control from a server, time limits, school or sleep schedules, web filtering and location tracking. Because <code>LockPolicy</code> is a single object, a server can be connected later.</p>
+</section>
+
+<section id="decisions">
+<h2>Six things to confirm</h2>
+<p>If you approve without answering a question, its default will be used.</p>
+<table class="stack"><thead><tr><th>Question</th><th>Default</th><th>If your answer is different</th></tr></thead><tbody>
+<tr><td>1. Can you reset the phone to set it up?</td><td data-l="Default">Yes, so we use Full lock</td><td data-l="If different">A phone already in use gets Basic mode only, not a full lock</td></tr>
+<tr><td>2. Is "VR" your library name, or a VR headset?</td><td data-l="Default">Library name; the target is a phone</td><td data-l="If different">We need the headset model and must review the plan again</td></tr>
+<tr><td>3. How will the app be distributed?</td><td data-l="Default">Direct APK</td><td data-l="If different">Google Play adds policy work</td></tr>
+<tr><td>4. Who changes the allow list?</td><td data-l="Default">An admin, on the same phone, with a PIN</td><td data-l="If different">Control from another phone or a server needs a separate backend phase</td></tr>
+<tr><td>5. Are normal calls needed?</td><td data-l="Default">Blocked; the admin can allow the phone app</td><td data-l="If different">The phone app is allowed from the start</td></tr>
+<tr><td>6. Are the four deep links above what you need?</td><td data-l="Default">Yes, as listed</td><td data-l="If different">Send one example link and what it should open</td></tr>
+</tbody></table>
+<p style="margin-top:20px"><strong>Approved</strong> with all six defaults. All device testing uses an emulator, not a physical phone.</p>
+<h3 style="margin-top:28px">Sources</h3>
+<ul>
+<li><a href="https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode">Android: Lock task mode</a></li>
+<li><a href="https://developer.android.com/reference/android/app/admin/DevicePolicyManager">Android: DevicePolicyManager reference</a></li>
+<li><a href="https://developer.android.com/work/dpc/dedicated-devices/cookbook">Android: Dedicated devices cookbook</a></li>
+<li><a href="https://bayton.org/android/android-enterprise-faq/amapi-vs-custom-dpc/">Bayton: custom DPCs and Google's allowlist</a> (not a Google page)</li>
+<li><a href="https://www.androidenterprise.community/android-enterprise-general-discussions-3/play-protect-blocking-custom-dpc-apps-how-to-get-approval-or-alternatives-1271">Android Enterprise Community: reports of Play Protect blocking</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10158779?hl=en">Google Play: QUERY_ALL_PACKAGES policy</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10964491?hl=en">Google Play: AccessibilityService policy</a></li>
+</ul>
+</section>
+
+<script>{
+const apps=[['Calculator','#0b4f8a',1],['Camera','#7a3e9d',1],['Maps','#1f7a4d',1],['Chrome','#b45309',0],['YouTube','#c1121f',0],['Settings','#4a5160',0]];
+const $=i=>document.getElementById(i);
+const draw=()=>{const on=apps.filter(a=>a[2]),n=apps.length-on.length;
+$('grid').innerHTML=on.map(a=>`<div><i style="background:${a[1]}">${a[0][0]}</i>${a[0]}</div>`).join('');
+$('msg').textContent=on.length?`${n} ${n===1?'app':'apps'} blocked`:'No apps allowed'};
+$('sws').innerHTML=apps.map((a,i)=>`<label class="sw" for="s${i}">${a[0]}<input type="checkbox" id="s${i}" ${a[2]?'checked':''}></label>`).join('');
+$('sws').addEventListener('change',e=>{apps[+e.target.id.slice(1)][2]=e.target.checked;draw()});draw();
+const ph=[
+['1. Module foundation','Library module, LockPolicy, LockState, engine and storage.','Unit tests pass for allow, block, lock, unlock, release and failure cases.'],
+['2. Full lock','The one-line lock(), Device Owner, Lock Task, restrictions, app permissions and release, plus an early test of QR setup.','On a real phone, one line locks it, apps outside the list do not open, the lock returns after a reboot, and everything is normal after release.'],
+['3. Home, admin and deep links','App grid, PIN, admin panel and deep links, all inside the library. Until then, Phase 2 uses a basic home screen and PIN prompt.','An app appears on the home screen as soon as the admin allows it, and disappears when it is blocked. Links to blocked apps do not open, and admin links always ask for the PIN.'],
+['4. Setup and Basic mode','Setup screen, default home popup, and the mode without Device Owner.','Without Device Owner, the app clearly says the phone is not fully locked.'],
+['5. Hardening and documentation','Crash safe screen, emergency call check, tests on older Android versions, and a README.','Results are written down for the full test list, including anything not tested.']];
+$('ph').innerHTML=ph.map(p=>`<div class="ph"><h3>${p[0]}</h3><div><p>${p[1]}</p><p class="ok">Done when: ${p[2]}</p></div></div>`).join('');
+}</script></body></html>

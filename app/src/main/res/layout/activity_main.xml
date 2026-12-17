@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/vrlauncher_background"
+    android:gravity="center"
+    android:orientation="vertical"
+    tools:context=".MainActivity">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="132dp"
+        android:layout_height="132dp"
+        android:background="@drawable/vrlauncher_circle_shape"
+        android:importantForAccessibility="no"
+        android:padding="32dp"
+        android:src="@drawable/vrlauncher_ic_shield" />
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/vrlauncher_Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp" />
+
+    <TextView
+        android:id="@+id/message"
+        style="@style/vrlauncher_Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:paddingStart="36dp"
+        android:paddingEnd="36dp" />
+</LinearLayout>
