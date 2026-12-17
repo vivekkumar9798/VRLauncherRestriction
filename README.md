@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-see-it-in-action">Demo</a> ·
-  <a href="#-two-modes">Modes</a> ·
-  <a href="#-api">API</a> ·
-  <a href="#-deep-links">Deep links</a> ·
-  <a href="#-testing">Testing</a> ·
-  <a href="#-known-limits">Limits</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#modes">Modes</a> ·
+  <a href="#api">API</a> ·
+  <a href="#deep-links">Deep links</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#known-limits">Limits</a>
 </p>
 
 ---
@@ -59,6 +59,8 @@ Framework Views only. The one runtime dependency is `kotlinx-coroutines-core`. M
 </tr>
 </table>
 
+<a id="quick-start"></a>
+
 ## ⚡ Quick start
 
 1. Copy the `launcher` folder into your project and add it to `settings.gradle.kts`:
@@ -77,7 +79,9 @@ Framework Views only. The one runtime dependency is `kotlinx-coroutines-core`. M
 
 3. Call `VRLauncher.lock(this)` in your first Activity. The first call asks for an admin PIN.
 
-4. For Full lock, make the app Device Owner once (see [Making the app Device Owner](#-making-the-app-device-owner)). Without it, the library offers Basic mode.
+4. For Full lock, make the app Device Owner once (see [Making the app Device Owner](#device-owner)). Without it, the library offers Basic mode.
+
+<a id="demo"></a>
 
 ## 🎬 See it in action
 
@@ -126,6 +130,8 @@ All clips and screenshots come from the sample app in this repo on an Android 15
 
 </details>
 
+<a id="how-it-works"></a>
+
 ## 🧭 How it works
 
 ```mermaid
@@ -139,6 +145,8 @@ flowchart LR
     F -- "Becomes Device Owner later" --> E
 ```
 
+<a id="modes"></a>
+
 ## 🔀 Two modes
 
 | | 🔒 Full lock | 🏠 Basic mode |
@@ -151,6 +159,8 @@ flowchart LR
 
 > [!NOTE]
 > Basic mode is never shown as locked. The home screen always says "This phone is not fully locked".
+
+<a id="device-owner"></a>
 
 ## 🛠️ Making the app Device Owner
 
@@ -180,6 +190,8 @@ Factory reset the phone, tap the welcome screen six times and scan a provisionin
 
 If the app is not Device Owner, `lock()` shows a setup screen that lists what is missing and offers Basic mode. If the app becomes Device Owner later, the next screen that opens turns Basic mode into Full lock.
 
+<a id="full-lock"></a>
+
 ## 🛡️ What Full lock does
 
 | Item | Default | How |
@@ -194,6 +206,8 @@ If the app is not Device Owner, `lock()` shows a setup screen that lists what is
 | Emergency calls | ✅ Always work | "Emergency call" button; during a call it becomes "Return to call" |
 | `READ_PHONE_STATE` for this app | Granted during Full lock, handed back on removal | `setPermissionGrantState`, only to see that a call is in progress |
 | Camera, Bluetooth, screenshots, volume, USB file transfer | 🎚️ Allowed, each with a switch | Policy options |
+
+<a id="api"></a>
 
 ## 📚 API
 
@@ -219,6 +233,8 @@ launcher.state.collect { state -> } // Unlocked, FullLocked, BasicOnly, SetupNee
 > [!TIP]
 > `VRLauncher.lock(activity, ...)` uses its list only the first time. After that the saved policy wins, so changes the admin made on the phone are kept.
 
+<a id="screens"></a>
+
 ## 📱 Screens
 
 | Screen | What it does |
@@ -230,6 +246,8 @@ launcher.state.collect { state -> } // Unlocked, FullLocked, BasicOnly, SetupNee
 
 > [!WARNING]
 > The PIN is stored as a PBKDF2 hash. After 5 wrong tries the wait starts at 30 seconds and doubles up to 1 hour, also across restarts. **There is no way around a forgotten PIN:** the phone must be factory reset from recovery mode.
+
+<a id="deep-links"></a>
 
 ## 🔗 Deep links
 
@@ -243,6 +261,8 @@ The scheme is your application ID, so two apps with this library do not clash.
 | `com.your.app://launcher/allow?app=PACKAGE` | Asks the admin to confirm, then allows the app | 🔑 |
 
 Any app or web page can send these links. No link can unlock, remove or change the lock without the PIN, and invalid links are ignored.
+
+<a id="testing"></a>
 
 ## 🧪 Testing
 
@@ -274,6 +294,8 @@ Unit tests: 75, all passing.
 > [!NOTE]
 > The full flow and the Android 9, 11 and 7 rows were run before "Return to call" was added. Not tested yet: real phones, QR setup and Play Protect, Android 8, 10, 12 to 14 and 16 or later, and the speed of the PIN check on a real phone (about 3 seconds on these emulators).
 
+<a id="known-limits"></a>
+
 ## ⚠️ Known limits
 
 - The lock does not filter content inside an allowed app. If a browser is allowed, the web is open.
@@ -281,6 +303,8 @@ Unit tests: 75, all passing.
 - The library declares `READ_PHONE_STATE`, used only for "Return to call". To drop it, add `<uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />` to your app's manifest. The lock still works, but after pressing Home during a call there is no way back to the call screen until it ends.
 - Crashes that are not Java exceptions (native crashes, "app not responding") are not counted for the safe screen. A crash while your `Application` starts cannot be caught by any screen.
 - Only tested on emulators. Phones from Realme, Xiaomi, Samsung and others may behave differently.
+
+<a id="layout"></a>
 
 ## 📂 Project layout
 
