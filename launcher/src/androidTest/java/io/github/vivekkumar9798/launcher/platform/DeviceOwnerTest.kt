@@ -72,6 +72,16 @@ class DeviceOwnerTest {
         LockStep.CALL_SCREEN -> dpm.getPermissionGrantState(admin, context.packageName, Manifest.permission.READ_PHONE_STATE) ==
             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
         LockStep.APP_PERMISSIONS -> error("not a step")
+        LockStep.BLOCK_INSTALL_APPS -> restrictions().getBoolean(UserManager.DISALLOW_INSTALL_APPS)
+        LockStep.BLOCK_UNINSTALL_APPS -> restrictions().getBoolean(UserManager.DISALLOW_UNINSTALL_APPS)
+        LockStep.BLOCK_WIFI_SETTINGS -> restrictions().getBoolean(UserManager.DISALLOW_CONFIG_WIFI)
+        LockStep.BLOCK_MOBILE_NETWORK_SETTINGS -> restrictions().getBoolean(UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS)
+        LockStep.BLOCK_HOTSPOT -> restrictions().getBoolean(UserManager.DISALLOW_CONFIG_TETHERING)
+        LockStep.BLOCK_AIRPLANE_MODE -> restrictions().getBoolean(UserManager.DISALLOW_AIRPLANE_MODE)
+        LockStep.BLOCK_LOCATION -> restrictions().getBoolean(UserManager.DISALLOW_SHARE_LOCATION)
+        LockStep.BLOCK_SMS -> restrictions().getBoolean(UserManager.DISALLOW_SMS)
+        LockStep.BLOCK_DATE_TIME -> restrictions().getBoolean(UserManager.DISALLOW_CONFIG_DATE_TIME)
+        LockStep.BLOCK_SD_CARD -> restrictions().getBoolean(UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA)
     }
 
     @Test
@@ -116,6 +126,18 @@ class DeviceOwnerTest {
             if (choice == PermissionChoice.ALLOW) assertEquals(PackageManager.PERMISSION_GRANTED, granted)
             if (choice == PermissionChoice.DENY) assertNotEquals(PackageManager.PERMISSION_GRANTED, granted)
         }
+    }
+
+    /** Android 16 answers false when nothing changes, which is not a refusal. */
+    @Test
+    fun choosingTheCurrentPermissionStateIsAccepted() {
+        val app = appThatCanAskForCamera().packageName
+        for (choice in listOf(PermissionChoice.ASK, PermissionChoice.ASK, PermissionChoice.ALLOW, PermissionChoice.ALLOW)) {
+            assertTrue("$choice twice for $app", platform.setPermission(app, Manifest.permission.CAMERA, choice))
+        }
+        platform.setPermission(app, Manifest.permission.CAMERA, PermissionChoice.ASK)
+        platform.revert(LockStep.CALL_SCREEN)
+        platform.revert(LockStep.CALL_SCREEN)
     }
 
     @Test

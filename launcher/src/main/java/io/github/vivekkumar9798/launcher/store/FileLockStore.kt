@@ -2,6 +2,7 @@ package io.github.vivekkumar9798.launcher.store
 
 import io.github.vivekkumar9798.launcher.model.LockPolicy
 import io.github.vivekkumar9798.launcher.model.LockStep
+import io.github.vivekkumar9798.launcher.model.PolicyFeature
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -39,11 +40,7 @@ internal class FileLockStore(private val directory: File) : LockStore {
             value.policy?.let { policy ->
                 set(ALLOWED, policy.allowedApps.joinToString(","))
                 set(HELPERS, policy.helperApps.joinToString(","))
-                set(CAMERA, policy.camera)
-                set(BLUETOOTH, policy.bluetooth)
-                set(SCREENSHOTS, policy.screenshots)
-                set(VOLUME, policy.volume)
-                set(USB, policy.usb)
+                PolicyFeature.entries.forEach { set(it.key, it.isOn(policy)) }
             }
         }
 
@@ -73,15 +70,10 @@ internal class FileLockStore(private val directory: File) : LockStore {
             }
         }
 
-    private fun Properties.toPolicy() = LockPolicy(
-        allowedApps = names(ALLOWED),
-        helperApps = names(HELPERS),
-        camera = flag(CAMERA),
-        bluetooth = flag(BLUETOOTH),
-        screenshots = flag(SCREENSHOTS),
-        volume = flag(VOLUME),
-        usb = flag(USB),
-    )
+    /** A switch missing from the file was saved by an older version, before it existed: it stays usable. */
+    private fun Properties.toPolicy() = PolicyFeature.entries.fold(
+        LockPolicy(allowedApps = names(ALLOWED), helperApps = names(HELPERS)),
+    ) { policy, feature -> feature.set(policy, getProperty(feature.key)?.toBoolean() ?: true) }
 
     private fun Properties.set(key: String, value: Any) {
         setProperty(key, value.toString())
@@ -115,11 +107,6 @@ internal class FileLockStore(private val directory: File) : LockStore {
         const val PERMISSIONS = "permissions"
         const val ALLOWED = "allowedApps"
         const val HELPERS = "helperApps"
-        const val CAMERA = "camera"
-        const val BLUETOOTH = "bluetooth"
-        const val SCREENSHOTS = "screenshots"
-        const val VOLUME = "volume"
-        const val USB = "usb"
         const val ALGORITHM = "algorithm"
         const val ITERATIONS = "iterations"
         const val SALT = "salt"

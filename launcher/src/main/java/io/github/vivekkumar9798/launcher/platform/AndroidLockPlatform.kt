@@ -135,14 +135,20 @@ internal class AndroidLockPlatform(private val context: Context) : LockPlatform 
             PermissionChoice.ALLOW -> DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
             PermissionChoice.DENY -> DevicePolicyManager.PERMISSION_GRANT_STATE_DENIED
         }
-        return dpm.setPermissionGrantState(admin, packageName, permission, state)
+        return setGrantState(packageName, permission, state)
     }
 
     private fun grantPhoneState(state: Int) {
-        check(dpm.setPermissionGrantState(admin, context.packageName, PHONE_STATE, state)) {
-            "Android refused READ_PHONE_STATE"
-        }
+        check(setGrantState(context.packageName, PHONE_STATE, state)) { "Android refused READ_PHONE_STATE" }
     }
+
+    /**
+     * Android 16 answers false when the state is already the one asked for, so that counts as accepted.
+     * A missing app reads as DEFAULT: only a request for DEFAULT is then accepted, which hands nothing back.
+     */
+    private fun setGrantState(packageName: String, permission: String, state: Int): Boolean =
+        dpm.setPermissionGrantState(admin, packageName, permission, state) ||
+            dpm.getPermissionGrantState(admin, packageName, permission) == state
 
     private fun restrictionFor(step: LockStep): String = when (step) {
         LockStep.BLOCK_SAFE_BOOT -> UserManager.DISALLOW_SAFE_BOOT
@@ -152,6 +158,16 @@ internal class AndroidLockPlatform(private val context: Context) : LockPlatform 
         LockStep.BLOCK_VOLUME -> UserManager.DISALLOW_ADJUST_VOLUME
         LockStep.BLOCK_USB -> UserManager.DISALLOW_USB_FILE_TRANSFER
         LockStep.BLOCK_CALLS -> UserManager.DISALLOW_OUTGOING_CALLS
+        LockStep.BLOCK_INSTALL_APPS -> UserManager.DISALLOW_INSTALL_APPS
+        LockStep.BLOCK_UNINSTALL_APPS -> UserManager.DISALLOW_UNINSTALL_APPS
+        LockStep.BLOCK_WIFI_SETTINGS -> UserManager.DISALLOW_CONFIG_WIFI
+        LockStep.BLOCK_MOBILE_NETWORK_SETTINGS -> UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS
+        LockStep.BLOCK_HOTSPOT -> UserManager.DISALLOW_CONFIG_TETHERING
+        LockStep.BLOCK_AIRPLANE_MODE -> UserManager.DISALLOW_AIRPLANE_MODE
+        LockStep.BLOCK_LOCATION -> UserManager.DISALLOW_SHARE_LOCATION
+        LockStep.BLOCK_SMS -> UserManager.DISALLOW_SMS
+        LockStep.BLOCK_DATE_TIME -> UserManager.DISALLOW_CONFIG_DATE_TIME
+        LockStep.BLOCK_SD_CARD -> UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA
         else -> throw IllegalArgumentException("$step is not a user restriction")
     }
 

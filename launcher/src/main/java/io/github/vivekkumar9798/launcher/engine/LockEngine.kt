@@ -4,6 +4,7 @@ import io.github.vivekkumar9798.launcher.model.LockPolicy
 import io.github.vivekkumar9798.launcher.model.LockState
 import io.github.vivekkumar9798.launcher.model.LockStep
 import io.github.vivekkumar9798.launcher.model.PermissionChoice
+import io.github.vivekkumar9798.launcher.model.PolicyFeature
 import io.github.vivekkumar9798.launcher.model.SetupReason
 import io.github.vivekkumar9798.launcher.store.AppPermission
 import io.github.vivekkumar9798.launcher.store.LockStore
@@ -187,11 +188,7 @@ internal class LockEngine(
 
     private fun stepsFor(policy: LockPolicy): List<LockStep> = buildList {
         addAll(BASE_STEPS)
-        if (!policy.camera) add(LockStep.BLOCK_CAMERA)
-        if (!policy.bluetooth) add(LockStep.BLOCK_BLUETOOTH)
-        if (!policy.screenshots) add(LockStep.BLOCK_SCREENSHOTS)
-        if (!policy.volume) add(LockStep.BLOCK_VOLUME)
-        if (!policy.usb) add(LockStep.BLOCK_USB)
+        PolicyFeature.entries.filterNot { it.isOn(policy) }.mapTo(this) { it.step }
         if (platform.phoneApp !in policy.allowedApps + policy.helperApps + ownPackage) add(LockStep.BLOCK_CALLS)
         if (platform.canShowCallScreen) add(LockStep.CALL_SCREEN)
     }

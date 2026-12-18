@@ -36,6 +36,8 @@ dependencies {
     api(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
+    // Android's org.json is a stub in local unit tests.
+    testImplementation(libs.json)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.core)
@@ -48,7 +50,7 @@ publishing {
         register<MavenPublication>("release") {
             groupId = "com.github.vivekkumar9798"
             artifactId = "VRLauncherRestriction"
-            version = providers.environmentVariable("VERSION").getOrElse("0.1.1")
+            version = providers.environmentVariable("VERSION").getOrElse("0.2.0")
             afterEvaluate { from(components["release"]) }
         }
     }

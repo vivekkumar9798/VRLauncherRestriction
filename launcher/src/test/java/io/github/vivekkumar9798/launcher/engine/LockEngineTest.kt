@@ -4,6 +4,7 @@ import io.github.vivekkumar9798.launcher.model.LockPolicy
 import io.github.vivekkumar9798.launcher.model.LockState
 import io.github.vivekkumar9798.launcher.model.LockStep
 import io.github.vivekkumar9798.launcher.model.PermissionChoice
+import io.github.vivekkumar9798.launcher.model.PolicyFeature
 import io.github.vivekkumar9798.launcher.model.SetupReason
 import io.github.vivekkumar9798.launcher.store.PinVault
 import org.junit.Assert.assertEquals
@@ -63,7 +64,18 @@ class LockEngineTest {
             base.copy(screenshots = false) to LockStep.BLOCK_SCREENSHOTS,
             base.copy(volume = false) to LockStep.BLOCK_VOLUME,
             base.copy(usb = false) to LockStep.BLOCK_USB,
+            base.copy(installApps = false) to LockStep.BLOCK_INSTALL_APPS,
+            base.copy(uninstallApps = false) to LockStep.BLOCK_UNINSTALL_APPS,
+            base.copy(wifiSettings = false) to LockStep.BLOCK_WIFI_SETTINGS,
+            base.copy(mobileNetworkSettings = false) to LockStep.BLOCK_MOBILE_NETWORK_SETTINGS,
+            base.copy(hotspot = false) to LockStep.BLOCK_HOTSPOT,
+            base.copy(airplaneMode = false) to LockStep.BLOCK_AIRPLANE_MODE,
+            base.copy(location = false) to LockStep.BLOCK_LOCATION,
+            base.copy(sms = false) to LockStep.BLOCK_SMS,
+            base.copy(dateTime = false) to LockStep.BLOCK_DATE_TIME,
+            base.copy(sdCard = false) to LockStep.BLOCK_SD_CARD,
         )
+        assertEquals("every switch has a case", PolicyFeature.entries.size, cases.size)
         val optional = cases.values.toSet()
         for ((policy, step) in cases) {
             engine.lock(policy)

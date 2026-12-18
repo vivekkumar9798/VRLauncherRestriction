@@ -8,8 +8,8 @@
   <img src="https://img.shields.io/badge/Full%20lock-Android%209%2B-FF9466" alt="Full lock on Android 9+" />
   <img src="https://img.shields.io/badge/Kotlin-explicit%20API-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/kiosk%20mode-Device%20Owner-14545C" alt="Kiosk mode with Device Owner" />
-  <img src="https://img.shields.io/badge/unit%20tests-75%20passing-2EA043" alt="75 unit tests passing" />
-  <img src="https://img.shields.io/badge/flow%20checks-83%2F83-2EA043" alt="83 of 83 flow checks" />
+  <img src="https://img.shields.io/badge/unit%20tests-82%20passing-2EA043" alt="82 unit tests passing" />
+  <img src="https://img.shields.io/badge/flow%20checks-85%2F85-2EA043" alt="85 of 85 flow checks" />
 </p>
 
 <p align="center">
@@ -36,7 +36,8 @@
 - 🛡️ **Real lockdown** with Device Owner and Lock Task mode
 - 🏠 **Own home screen** with clock, battery and allowed apps
 - 🔑 **Admin PIN** with growing waits after wrong tries
-- 🎛️ **Admin panel** for apps, app permissions and features
+- 🎛️ **Admin panel** for apps, app permissions and 15 feature switches
+- 📄 **Policy as JSON** to give many phones the same setup
 - 🔗 **Deep links** that never bypass the PIN
 - 🚑 **Safe screen** if the home screen keeps crashing
 - 📞 **Emergency calls** always work, with "Return to call"
@@ -80,7 +81,7 @@ Framework Views only. Runtime dependencies: `kotlinx-coroutines-core` and the ti
 
    ```kotlin
    dependencies {
-       implementation("com.github.vivekkumar9798:VRLauncherRestriction:v0.1.1")
+       implementation("com.github.vivekkumar9798:VRLauncherRestriction:v0.2.0")
    }
    ```
 
@@ -220,6 +221,7 @@ If the app is not Device Owner, `lock()` shows a setup screen that lists what is
 | Emergency calls | ✅ Always work | "Emergency call" button; during a call it becomes "Return to call" |
 | `READ_PHONE_STATE` for this app | Granted during Full lock, handed back on removal | `setPermissionGrantState`, only to see that a call is in progress |
 | Camera, Bluetooth, screenshots, volume, USB file transfer | 🎚️ Allowed, each with a switch | Policy options |
+| Installing and uninstalling apps, Wi-Fi and mobile network settings, hotspot, airplane mode, location, SMS, date and time, SD card | 🎚️ Allowed, each with a switch | Policy options, as user restrictions |
 
 <a id="api"></a>
 
@@ -232,6 +234,8 @@ launcher.lock(activity, LockPolicy(
     allowedApps = setOf("com.google.android.calculator"),
     helperApps = setOf("com.google.android.gms"),   // may run, not shown
     camera = false,
+    installApps = false,    // also stops Play Store updates
+    sms = false,
 ))
 launcher.allowApp("com.example.app")
 launcher.blockApp("com.example.app")
@@ -243,6 +247,56 @@ launcher.release()                  // remove everything, including the PIN
 
 launcher.state.collect { state -> } // Unlocked, FullLocked, BasicOnly, SetupNeeded(reason), Failed(steps)
 ```
+
+<details>
+<summary>All feature switches</summary>
+
+Each is `true` (usable) by default and works only as Device Owner.
+
+| Switch | When `false` | Android restriction |
+|---|---|---|
+| `camera` | Camera off | `setCameraDisabled` |
+| `bluetooth` | Bluetooth off | `DISALLOW_BLUETOOTH` |
+| `screenshots` | Screenshots and screen recording blocked | `setScreenCaptureDisabled` |
+| `volume` | Volume cannot be changed | `DISALLOW_ADJUST_VOLUME` |
+| `usb` | No USB file transfer | `DISALLOW_USB_FILE_TRANSFER` |
+| `installApps` | No installs, from the Play Store or files, and no Play Store updates | `DISALLOW_INSTALL_APPS` |
+| `uninstallApps` | No app can be uninstalled | `DISALLOW_UNINSTALL_APPS` |
+| `wifiSettings` | Wi-Fi networks cannot be changed | `DISALLOW_CONFIG_WIFI` |
+| `mobileNetworkSettings` | Mobile network settings cannot be changed | `DISALLOW_CONFIG_MOBILE_NETWORKS` |
+| `hotspot` | No hotspot or tethering | `DISALLOW_CONFIG_TETHERING` |
+| `airplaneMode` | Airplane mode cannot be turned on | `DISALLOW_AIRPLANE_MODE` |
+| `location` | Location off and cannot be turned on | `DISALLOW_SHARE_LOCATION` |
+| `sms` | No SMS | `DISALLOW_SMS` |
+| `dateTime` | Date, time and time zone cannot be changed | `DISALLOW_CONFIG_DATE_TIME` |
+| `sdCard` | SD cards and other removable storage are not mounted | `DISALLOW_MOUNT_PHYSICAL_MEDIA` |
+
+There is no microphone switch on purpose: Android's restriction mutes the microphone, and emergency calls would have no sound.
+
+</details>
+
+### 📄 Policy as JSON
+
+Save the policy of one phone and give it to others, from a file, a QR code or your own server:
+
+```kotlin
+val json: String? = launcher.exportPolicy()       // includes the admin's changes on the phone; null before the first lock
+launcher.importPolicy(activity, json)             // replaces the policy and locks
+
+val policy = LockPolicy.fromJson(json)            // or work with the policy itself
+val text = policy.toJson()
+```
+
+```json
+{
+  "version": 1,
+  "allowedApps": ["com.google.android.calculator"],
+  "helperApps": ["com.google.android.gms"],
+  "features": { "camera": false, "installApps": false, "sms": false }
+}
+```
+
+Switches that are left out stay usable. Unknown keys, a wrong `version` or a bad package name throw `IllegalArgumentException` and change nothing, so a typo such as `"camra": false` is never ignored. The PIN is not part of the JSON.
 
 > [!TIP]
 > `VRLauncher.lock(activity, ...)` uses its list only the first time. After that the saved policy wins, so changes the admin made on the phone are kept.
@@ -302,11 +356,12 @@ All on emulators (Google APIs images, x86_64).
 | 11 (API 30) | 🟢 83 / 83 | 🟢 7 / 7 | |
 | 9 (API 28) | 🟢 79 / 79 | 🟢 7 / 7 | Basic mode to Full lock checked by hand: adb cannot remove that admin afterwards on Android 9 |
 | 7 (API 24) | 🟢 18 / 18, Basic mode only | ➖ | Full lock needs Android 9 |
+| 16 (API 36) | 🟢 85 / 85 | 🟢 8 / 8 | Includes the 10 newer switches and turning SMS off and on from the admin panel. "System UI isn't responding" shows after a reboot on this emulator; the script taps "Wait" |
 
-Unit tests: 75, all passing.
+Unit tests: 82, all passing.
 
 > [!NOTE]
-> The full flow and the Android 9, 11 and 7 rows were run before "Return to call" was added. Not tested yet: real phones, QR setup and Play Protect, Android 8, 10, 12 to 14 and 16 or later, and the speed of the PIN check on a real phone (about 3 seconds on these emulators).
+> The full flow and the Android 9, 11 and 7 rows were run before "Return to call" was added. Not tested yet: real phones, QR setup and Play Protect, Android 8, 10, 12 to 14 and 17, the 10 newer switches on Android 9 to 15, and the speed of the PIN check on a real phone (about 3 seconds on these emulators).
 
 <a id="known-limits"></a>
 
@@ -316,6 +371,7 @@ Unit tests: 75, all passing.
 - Android lets its own phone app open even in Lock Task mode. Ordinary calls from it are blocked, but its screens (call log, contacts) can be seen if another app opens it.
 - The library declares `READ_PHONE_STATE`, used only for "Return to call". To drop it, add `<uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />` to your app's manifest. The lock still works, but after pressing Home during a call there is no way back to the call screen until it ends.
 - Crashes that are not Java exceptions (native crashes, "app not responding") are not counted for the safe screen. A crash while your `Application` starts cannot be caught by any screen.
+- Right after a restart, until the phone's storage is unlocked, Android only starts launchers that support direct boot, so the phone's own launcher shows first. On the Android 16 emulator it handed over to the lock about 10 seconds after the storage was unlocked. On phones whose launcher does not hand over, the library reopens its home screen when Android reports that the phone has started (`BOOT_COMPLETED`); this path could not be tested on an emulator. A screen lock (PIN or pattern) keeps the phone covered during this time.
 - Only tested on emulators. Phones from Realme, Xiaomi, Samsung and others may behave differently.
 
 <a id="layout"></a>
