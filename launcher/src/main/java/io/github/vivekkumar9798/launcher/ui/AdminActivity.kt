@@ -20,21 +20,14 @@ import io.github.vivekkumar9798.launcher.VRLauncher
 import io.github.vivekkumar9798.launcher.databinding.VrlauncherAdminScreenBinding
 import io.github.vivekkumar9798.launcher.databinding.VrlauncherSwitchRowBinding
 import io.github.vivekkumar9798.launcher.engine.AppAccess
-import io.github.vivekkumar9798.launcher.model.LockPolicy
 import io.github.vivekkumar9798.launcher.model.LockState
 import io.github.vivekkumar9798.launcher.model.PermissionChoice
+import io.github.vivekkumar9798.launcher.model.PolicyFeature
 import kotlin.concurrent.thread
 
 /** Choose the allowed apps, their permissions and the phone's features. Opened after the PIN, and closed on leaving. */
 internal class AdminActivity : Activity() {
     private class App(val packageName: String, val label: String, val icon: Drawable)
-
-    private class Feature(
-        val icon: Int,
-        val label: Int,
-        val isOn: (LockPolicy) -> Boolean,
-        val set: (LockPolicy, Boolean) -> LockPolicy,
-    )
 
     private val launcher by lazy { VRLauncher.get(this) }
     private val binding by lazy { VrlauncherAdminScreenBinding.inflate(layoutInflater) }
@@ -182,14 +175,7 @@ internal class AdminActivity : Activity() {
     // Features
 
     private fun addFeatures() {
-        val features = listOf(
-            Feature(R.drawable.vrlauncher_ic_camera, R.string.vrlauncher_feature_camera, { it.camera }) { p, on -> p.copy(camera = on) },
-            Feature(R.drawable.vrlauncher_ic_bluetooth, R.string.vrlauncher_feature_bluetooth, { it.bluetooth }) { p, on -> p.copy(bluetooth = on) },
-            Feature(R.drawable.vrlauncher_ic_screenshot, R.string.vrlauncher_feature_screenshots, { it.screenshots }) { p, on -> p.copy(screenshots = on) },
-            Feature(R.drawable.vrlauncher_ic_volume, R.string.vrlauncher_feature_volume, { it.volume }) { p, on -> p.copy(volume = on) },
-            Feature(R.drawable.vrlauncher_ic_usb, R.string.vrlauncher_feature_usb, { it.usb }) { p, on -> p.copy(usb = on) },
-        )
-        for (feature in features) {
+        for (feature in PolicyFeature.entries) {
             val row = VrlauncherSwitchRowBinding.inflate(layoutInflater, binding.vrlauncherFeatures, false)
             fun show() {
                 val isOn = feature.isOn(launcher.policy)
@@ -220,6 +206,44 @@ internal class AdminActivity : Activity() {
             )
         }
     }
+
+    private val PolicyFeature.icon: Int
+        get() = when (this) {
+            PolicyFeature.CAMERA -> R.drawable.vrlauncher_ic_camera
+            PolicyFeature.BLUETOOTH -> R.drawable.vrlauncher_ic_bluetooth
+            PolicyFeature.SCREENSHOTS -> R.drawable.vrlauncher_ic_screenshot
+            PolicyFeature.VOLUME -> R.drawable.vrlauncher_ic_volume
+            PolicyFeature.USB -> R.drawable.vrlauncher_ic_usb
+            PolicyFeature.INSTALL_APPS -> R.drawable.vrlauncher_ic_install
+            PolicyFeature.UNINSTALL_APPS -> R.drawable.vrlauncher_ic_delete
+            PolicyFeature.WIFI_SETTINGS -> R.drawable.vrlauncher_ic_wifi
+            PolicyFeature.MOBILE_NETWORK_SETTINGS -> R.drawable.vrlauncher_ic_signal
+            PolicyFeature.HOTSPOT -> R.drawable.vrlauncher_ic_hotspot
+            PolicyFeature.AIRPLANE_MODE -> R.drawable.vrlauncher_ic_airplane
+            PolicyFeature.LOCATION -> R.drawable.vrlauncher_ic_location
+            PolicyFeature.SMS -> R.drawable.vrlauncher_ic_sms
+            PolicyFeature.DATE_TIME -> R.drawable.vrlauncher_ic_clock
+            PolicyFeature.SD_CARD -> R.drawable.vrlauncher_ic_sd_card
+        }
+
+    private val PolicyFeature.label: Int
+        get() = when (this) {
+            PolicyFeature.CAMERA -> R.string.vrlauncher_feature_camera
+            PolicyFeature.BLUETOOTH -> R.string.vrlauncher_feature_bluetooth
+            PolicyFeature.SCREENSHOTS -> R.string.vrlauncher_feature_screenshots
+            PolicyFeature.VOLUME -> R.string.vrlauncher_feature_volume
+            PolicyFeature.USB -> R.string.vrlauncher_feature_usb
+            PolicyFeature.INSTALL_APPS -> R.string.vrlauncher_feature_install_apps
+            PolicyFeature.UNINSTALL_APPS -> R.string.vrlauncher_feature_uninstall_apps
+            PolicyFeature.WIFI_SETTINGS -> R.string.vrlauncher_feature_wifi_settings
+            PolicyFeature.MOBILE_NETWORK_SETTINGS -> R.string.vrlauncher_feature_mobile_network_settings
+            PolicyFeature.HOTSPOT -> R.string.vrlauncher_feature_hotspot
+            PolicyFeature.AIRPLANE_MODE -> R.string.vrlauncher_feature_airplane_mode
+            PolicyFeature.LOCATION -> R.string.vrlauncher_feature_location
+            PolicyFeature.SMS -> R.string.vrlauncher_feature_sms
+            PolicyFeature.DATE_TIME -> R.string.vrlauncher_feature_date_time
+            PolicyFeature.SD_CARD -> R.string.vrlauncher_feature_sd_card
+        }
 
     private fun reportFailure(state: LockState) {
         if (state is LockState.Failed) toast(getString(R.string.vrlauncher_failed, state.steps.joinToString()))

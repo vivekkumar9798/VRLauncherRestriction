@@ -21,4 +21,20 @@ public enum class LockStep {
     /** Grants this app READ_PHONE_STATE, so the home screen can lead back to a call in progress. */
     CALL_SCREEN,
     APP_PERMISSIONS,
+
+    /** Installing apps, from the Play Store or from files. Also stops Play Store updates. */
+    BLOCK_INSTALL_APPS,
+
+    /** Uninstalling any app. This app is protected by [BLOCK_UNINSTALL] in every lock. */
+    BLOCK_UNINSTALL_APPS,
+    BLOCK_WIFI_SETTINGS,
+    BLOCK_MOBILE_NETWORK_SETTINGS,
+    BLOCK_HOTSPOT,
+    BLOCK_AIRPLANE_MODE,
+
+    /** Turns location off and keeps it off. */
+    BLOCK_LOCATION,
+    BLOCK_SMS,
+    BLOCK_DATE_TIME,
+    BLOCK_SD_CARD,
 }

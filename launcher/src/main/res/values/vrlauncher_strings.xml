@@ -56,6 +56,16 @@
     <string name="vrlauncher_feature_screenshots">Screenshots</string>
     <string name="vrlauncher_feature_volume">Volume</string>
     <string name="vrlauncher_feature_usb">USB file transfer</string>
+    <string name="vrlauncher_feature_install_apps">Install apps</string>
+    <string name="vrlauncher_feature_uninstall_apps">Uninstall apps</string>
+    <string name="vrlauncher_feature_wifi_settings">Wi-Fi settings</string>
+    <string name="vrlauncher_feature_mobile_network_settings">Mobile network settings</string>
+    <string name="vrlauncher_feature_hotspot">Hotspot</string>
+    <string name="vrlauncher_feature_airplane_mode">Airplane mode</string>
+    <string name="vrlauncher_feature_location">Location</string>
+    <string name="vrlauncher_feature_sms">SMS</string>
+    <string name="vrlauncher_feature_date_time">Date and time</string>
+    <string name="vrlauncher_feature_sd_card">SD card</string>
     <string name="vrlauncher_features_need_owner">These switches work only when the app is Device Owner.</string>
     <string name="vrlauncher_link_not_allowed">This app is not allowed.</string>
     <string name="vrlauncher_link_allow_title">Allow %1$s?</string>

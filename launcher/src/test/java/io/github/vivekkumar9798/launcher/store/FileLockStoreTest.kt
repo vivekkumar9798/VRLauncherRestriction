@@ -2,6 +2,7 @@ package io.github.vivekkumar9798.launcher.store
 
 import io.github.vivekkumar9798.launcher.model.LockPolicy
 import io.github.vivekkumar9798.launcher.model.LockStep
+import io.github.vivekkumar9798.launcher.model.PolicyFeature
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -37,14 +38,20 @@ class FileLockStoreTest {
     @Test
     fun `every feature switch is saved separately`() {
         val base = LockPolicy()
-        val policies = listOf(
-            base, base.copy(camera = false), base.copy(bluetooth = false),
-            base.copy(screenshots = false), base.copy(volume = false), base.copy(usb = false),
-        )
+        val policies = listOf(base) + PolicyFeature.entries.map { it.set(base, false) }
         for (policy in policies) {
             store().lock = StoredLock(policy)
             assertEquals(policy, store().lock.policy)
         }
+    }
+
+    @Test
+    fun `switches missing from a file saved by an older version stay usable`() {
+        store().lock = StoredLock(LockPolicy(camera = false), active = true)
+        val file = File(folder.root, "lock/lock.properties")
+        val newKeys = listOf("installApps", "sms", "location", "sdCard")
+        file.writeText(file.readLines().filterNot { line -> newKeys.any { line.startsWith("$it=") } }.joinToString("\n"))
+        assertEquals(LockPolicy(camera = false), store().lock.policy)
     }
 
     @Test

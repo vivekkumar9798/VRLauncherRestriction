@@ -86,6 +86,17 @@ public class VRLauncher private constructor(private val context: Context) {
     /** Replaces the saved policy, including changes the admin made on the phone. */
     public fun lock(activity: Activity, policy: LockPolicy): LockState = run(activity) { engine.lock(policy) }
 
+    /**
+     * Replaces the saved policy with one read from JSON, as [LockPolicy.toJson] writes it, and locks.
+     * Use it to give many phones the same setup, for example from a file or your server.
+     *
+     * @throws IllegalArgumentException if [json] is not a valid policy. Nothing changes then.
+     */
+    public fun importPolicy(activity: Activity, json: String): LockState = lock(activity, LockPolicy.fromJson(json))
+
+    /** The saved policy as JSON, including changes the admin made on the phone, or null before the first lock. */
+    public fun exportPolicy(): String? = store.lock.policy?.toJson()
+
     /** Adds an app to a policy set earlier with `lock`. */
     public fun allowApp(packageName: String): LockState = engine.setAccess(packageName, AppAccess.ALLOWED)
 
@@ -102,7 +113,11 @@ public class VRLauncher private constructor(private val context: Context) {
 
     /** Opens a link in an allowed app. While the phone is not locked, any app may open it. */
     public fun openLink(activity: Activity, uri: Uri): LinkResult {
-        val intent = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+        // A task of its own, as a launcher does. Started in the caller's task, which can be our home task,
+        // the app would land in a lock task that Android brings back to the front over it.
+        val intent = Intent(Intent.ACTION_VIEW, uri)
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         engine.restore()
         if (store.lock.active && !isPaused) {
             val packages = context.packageManager
@@ -131,6 +146,9 @@ public class VRLauncher private constructor(private val context: Context) {
     internal var adminSession = false
 
     internal val isDeviceOwner: Boolean get() = platform.controlLevel() == ControlLevel.DEVICE_OWNER
+
+    /** A full lock was on before the restart. A pause does not survive a restart, so it counts too. */
+    internal val shouldOpenHomeAfterBoot: Boolean get() = store.lock.active && isDeviceOwner
     internal val isSetUp: Boolean get() = pin.isSet && store.lock.policy != null
     internal val policy: LockPolicy get() = store.lock.policy ?: LockPolicy()
 

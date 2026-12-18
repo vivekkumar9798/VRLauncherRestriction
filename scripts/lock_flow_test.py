@@ -51,8 +51,20 @@ def front():
 
 
 def screen():
-    sh("uiautomator dump /data/local/tmp/ui.xml")
-    return sh("cat /data/local/tmp/ui.xml")
+    """The UI on screen, or "" if the dump failed. A failed dump must not leave an old file to read."""
+    sh("rm -f /data/local/tmp/ui.xml")
+    if "dumped" not in sh("uiautomator dump /data/local/tmp/ui.xml"):
+        return ""
+    xml = sh("cat /data/local/tmp/ui.xml")
+    # Slow emulators show "System UI isn't responding" and the like, mostly after a reboot. Waiting is
+    # what a user would do. The dialog belongs to another app, so it is noted, not counted as a failure.
+    if "t responding" in xml and 'text="Wait"' in xml:
+        print("NOTE  dismissed: " + ", ".join(re.findall(r'text="([^"]*t responding)"', xml)), flush=True)
+        x1, y1, x2, y2 = map(int, re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml).groups())
+        sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(1)
+        return ""
+    return xml
 
 
 def find(key):
@@ -83,6 +95,12 @@ def wait_for_boot():
     adb("wait-for-device")
     until(lambda: sh("getprop sys.boot_completed") == "1", 180)
     sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+
+
+def effective_restrictions():
+    """The restrictions in force for user 0. The rest of the dump lists guest defaults such as no_sms."""
+    dump = sh("dumpsys user")
+    return dump.split("Effective restrictions:", 1)[-1].split("Can have profile", 1)[0]
 
 
 def open_settings():
@@ -212,6 +230,16 @@ def admin_panel_and_links():
     shot("admin-features")
     tap("Bluetooth")
     check("a feature can be switched on again", until(lambda: not re.search(r"no_bluetooth\b", sh("dumpsys user")), 6))
+    for _ in range(6):
+        if find("SMS"):
+            break
+        sh("input swipe 500 1600 500 600 600")
+        time.sleep(0.8)
+    shot("admin-features-more")
+    tap("SMS")
+    check("a newer feature can be switched off", until(lambda: re.search(r"no_sms\b", effective_restrictions()), 6))
+    tap("SMS")
+    check("a newer feature can be switched on again", until(lambda: not re.search(r"no_sms\b", effective_restrictions()), 6))
     home()
     check("a newly allowed app is on the home screen", until(lambda: find("YouTube"), 8))
     check("the phone is still locked", locked())
@@ -263,6 +291,9 @@ def prepare():
 def main():
     stock_restrictions = restrictions()
     adb("install", "-r", "-t", APK)
+    if api() >= 33:
+        # Otherwise YouTube's first-run notification prompt covers it, and the checks that it opened fail.
+        sh(f"pm grant {VIDEO} android.permission.POST_NOTIFICATIONS")
     home()
     check("installing does not replace the home app", LIB not in front(), front())
     check("set device owner", until(lambda: sh(f"dpm set-device-owner {ADMIN}").startswith("Success"), 90))
@@ -297,6 +328,8 @@ def main():
     wait_for_boot()
     check("locked again after a reboot", until(locked, 90), front())
     check("our home screen is in front after a reboot", until(lambda: "LauncherHomeActivity" in front()), front())
+    # Right after a reboot the emulator is busy for a minute; the home screen is in front but slow to draw.
+    until(lambda: find(f"{APP}:id/vrlauncher_admin"), 120)
 
     enter_pin("9999")
     until(lambda: find("Wrong PIN."), 30)  # Hashing the PIN takes seconds on an emulator.

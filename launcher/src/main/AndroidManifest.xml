@@ -4,6 +4,7 @@
     <!-- Granted by Device Owner during a full lock only, so the home screen can lead back to a call.
          A host app can remove it with tools:node="remove"; then that button never shows. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <package android:name="com.google.android.gms" />
@@ -27,6 +28,15 @@
                 android:resource="@xml/vrlauncher_device_admin" />
             <intent-filter>
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Only Android may send BOOT_COMPLETED. Does nothing unless a full lock is on. -->
+        <receiver
+            android:name=".admin.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
