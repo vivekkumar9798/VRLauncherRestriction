@@ -7,11 +7,11 @@ import io.github.vivekkumar9798.launcher.VRLauncher
 import io.github.vivekkumar9798.launcher.ui.LauncherHomeActivity
 
 /**
- * Opens our home screen as soon as the phone has started, so a full lock comes back by itself.
+ * Opens our home screen once the phone has started, in case Android opened another one.
  *
- * Before the user's storage is unlocked, Android can only start a launcher that supports direct boot,
- * so the phone's own launcher opens first. Some hand over to the default home app afterwards, but late
- * and not on every phone. Device Owner apps may start activities from the background.
+ * Our home screen supports direct boot, so Android normally opens it first. This covers a host app that
+ * turned direct boot off for it: the phone's own launcher then opens first, and not every one hands over.
+ * Device Owner apps may start activities from the background.
  */
 internal class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

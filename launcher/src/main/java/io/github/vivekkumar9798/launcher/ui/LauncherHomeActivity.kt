@@ -3,6 +3,7 @@ package io.github.vivekkumar9798.launcher.ui
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityOptions
+import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.content.pm.ResolveInfo
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.UserManager
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import android.text.format.DateFormat
@@ -29,6 +31,7 @@ import io.github.vivekkumar9798.launcher.VRLauncher
 import io.github.vivekkumar9798.launcher.databinding.VrlauncherAppBinding
 import io.github.vivekkumar9798.launcher.databinding.VrlauncherHomeBinding
 import io.github.vivekkumar9798.launcher.databinding.VrlauncherSafeBinding
+import io.github.vivekkumar9798.launcher.databinding.VrlauncherStartingBinding
 import io.github.vivekkumar9798.launcher.model.LockState
 import io.github.vivekkumar9798.launcher.store.PinResult
 import kotlin.concurrent.thread
@@ -43,8 +46,15 @@ internal class LauncherHomeActivity : Activity() {
     /** Set when the normal home screen keeps crashing. Nothing else of this class runs then. */
     private var safe: VrlauncherSafeBinding? = null
 
+    /**
+     * Set after a restart until the user's storage is unlocked. The lock, the PIN and the crash count are
+     * saved there, so nothing that touches [launcher] may run until then.
+     */
+    private var starting = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!getSystemService(UserManager::class.java).isUserUnlocked) return showStartingScreen()
         launcher.isHomeOpen = true
         if (launcher.crashGuard.isLooping) return showSafeScreen()
         setContentView(binding.root)
@@ -71,12 +81,47 @@ internal class LauncherHomeActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (safe == null) handleRequest(intent)
+        if (safe == null && !starting) handleRequest(intent)
     }
 
     override fun onDestroy() {
         sheet?.dismiss()
+        if (starting) unregisterReceiver(unlockReceiver)
         super.onDestroy()
+    }
+
+    /**
+     * Shown after a restart, before the storage is unlocked. Android can then only open a home screen that
+     * supports direct boot, so without this screen the phone's own launcher would open, unlocked.
+     * Device Owner policies survive a restart, so lock task mode can start at once.
+     */
+    private fun showStartingScreen() {
+        starting = true
+        val screen = VrlauncherStartingBinding.inflate(layoutInflater)
+        setContentView(screen.root)
+        window.setSystemBarsHidden(true)
+        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
+            screen.vrlauncherStartingEmergency.visibility = View.VISIBLE
+            screen.vrlauncherStartingEmergency.setOnClickListener { openEmergencyDialer() }
+        }
+        registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
+        // The storage may have been unlocked before the receiver was registered.
+        if (getSystemService(UserManager::class.java).isUserUnlocked) return recreate()
+        if (getSystemService(DevicePolicyManager::class.java).isLockTaskPermitted(packageName)) {
+            // Posted, because Android refuses lock task mode before the activity is on screen.
+            window.decorView.post {
+                try {
+                    startLockTask()
+                } catch (_: RuntimeException) {
+                    // Not in front yet. The normal home screen enters lock task mode once the storage is unlocked.
+                }
+            }
+        }
+    }
+
+    /** Sent by Android only. */
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = recreate()
     }
 
     @Deprecated("Back does nothing on a home screen")
@@ -102,6 +147,7 @@ internal class LauncherHomeActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        if (starting) return
         launcher.isHomeOpen = true
         registerReceiver(callReceiver, IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED))
         if (safe != null) return
@@ -110,6 +156,7 @@ internal class LauncherHomeActivity : Activity() {
     }
 
     override fun onStop() {
+        if (starting) return super.onStop()
         unregisterReceiver(callReceiver)
         if (safe == null) unregisterReceiver(batteryReceiver)
         launcher.isHomeOpen = false
@@ -118,7 +165,7 @@ internal class LauncherHomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refresh()
+        if (!starting) refresh()
     }
 
     private fun refresh() {

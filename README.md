@@ -81,7 +81,7 @@ Framework Views only. Runtime dependencies: `kotlinx-coroutines-core` and the ti
 
    ```kotlin
    dependencies {
-       implementation("com.github.vivekkumar9798:VRLauncherRestriction:v0.2.0")
+       implementation("com.github.vivekkumar9798:VRLauncherRestriction:v0.3.0")
    }
    ```
 
@@ -216,6 +216,7 @@ If the app is not Device Owner, `lock()` shows a setup screen that lists what is
 | Home button | 🏠 Returns to our home screen | `LOCK_TASK_FEATURE_HOME` |
 | Power menu and screen lock | ✅ Work | `GLOBAL_ACTIONS`, `KEYGUARD` |
 | Another launcher, uninstalling the app | ⛔ Blocked | Persistent preferred home, `setUninstallBlocked` |
+| Phone's own launcher right after a restart | ⛔ Never opens | Home screen supports direct boot, lock task starts before the storage is unlocked |
 | Safe mode, new users, factory reset from Settings | ⛔ Blocked | User restrictions |
 | Ordinary phone calls | ⛔ Blocked until the admin allows the phone app | `DISALLOW_OUTGOING_CALLS` |
 | Emergency calls | ✅ Always work | "Emergency call" button; during a call it becomes "Return to call" |
@@ -298,6 +299,22 @@ val text = policy.toJson()
 
 Switches that are left out stay usable. Unknown keys, a wrong `version` or a bad package name throw `IllegalArgumentException` and change nothing, so a typo such as `"camra": false` is never ignored. The PIN is not part of the JSON.
 
+<details>
+<summary>Turning direct boot off for the home screen</summary>
+
+Only if your `Application.onCreate` cannot run before the storage is unlocked. Add to your app's manifest:
+
+```xml
+<activity
+    android:name="io.github.vivekkumar9798.launcher.ui.LauncherHomeActivity"
+    android:directBootAware="false"
+    tools:replace="android:directBootAware" />
+```
+
+After a restart the phone's own launcher then opens first. The library reopens its home screen when Android reports that the phone has started (`BOOT_COMPLETED`); that path is not tested on an emulator, because the Pixel launcher hands over by itself.
+
+</details>
+
 > [!TIP]
 > `VRLauncher.lock(activity, ...)` uses its list only the first time. After that the saved policy wins, so changes the admin made on the phone are kept.
 
@@ -371,7 +388,7 @@ Unit tests: 82, all passing.
 - Android lets its own phone app open even in Lock Task mode. Ordinary calls from it are blocked, but its screens (call log, contacts) can be seen if another app opens it.
 - The library declares `READ_PHONE_STATE`, used only for "Return to call". To drop it, add `<uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />` to your app's manifest. The lock still works, but after pressing Home during a call there is no way back to the call screen until it ends.
 - Crashes that are not Java exceptions (native crashes, "app not responding") are not counted for the safe screen. A crash while your `Application` starts cannot be caught by any screen.
-- Right after a restart, until the phone's storage is unlocked, Android only starts launchers that support direct boot, so the phone's own launcher shows first. On the Android 16 emulator it handed over to the lock about 10 seconds after the storage was unlocked. On phones whose launcher does not hand over, the library reopens its home screen when Android reports that the phone has started (`BOOT_COMPLETED`); this path could not be tested on an emulator. A screen lock (PIN or pattern) keeps the phone covered during this time.
+- After a restart the phone's own launcher would open first, because before the storage is unlocked Android only starts screens that support direct boot. The home screen supports direct boot, so Android opens it at once: it shows "The phone is starting" with an emergency call button, already in lock task mode, and turns into the normal home screen when the storage is unlocked. This means your `Application.onCreate` also runs before the storage is unlocked. If it reads `SharedPreferences`, files or a database there, move that work later, or turn direct boot off for the home screen (see below); the phone's own launcher then shows for a few seconds after a restart.
 - Only tested on emulators. Phones from Realme, Xiaomi, Samsung and others may behave differently.
 
 <a id="layout"></a>

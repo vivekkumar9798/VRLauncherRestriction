@@ -40,9 +40,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- Disabled until lock() is called, so adding the library does not make an app a launcher. -->
+        <!-- Disabled until lock() is called, so adding the library does not make an app a launcher.
+             directBootAware lets Android open it right after a restart, before the storage is unlocked. -->
         <activity
             android:name=".ui.LauncherHomeActivity"
+            android:directBootAware="true"
             android:enabled="false"
             android:excludeFromRecents="true"
             android:exported="true"

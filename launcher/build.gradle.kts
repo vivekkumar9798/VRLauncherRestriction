@@ -50,7 +50,7 @@ publishing {
         register<MavenPublication>("release") {
             groupId = "com.github.vivekkumar9798"
             artifactId = "VRLauncherRestriction"
-            version = providers.environmentVariable("VERSION").getOrElse("0.2.0")
+            version = providers.environmentVariable("VERSION").getOrElse("0.3.0")
             afterEvaluate { from(components["release"]) }
         }
     }
