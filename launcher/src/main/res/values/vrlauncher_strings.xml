@@ -89,6 +89,8 @@
     <string name="vrlauncher_full_help">QR code: factory reset the phone, tap the welcome screen six times, and scan the setup code.\n\nUSB: remove every account from the phone, turn on USB debugging, connect a computer and run:\n\nadb shell dpm set-device-owner %1$s\n\nThen open this app again.</string>
     <string name="vrlauncher_emergency">Emergency call</string>
     <string name="vrlauncher_return_to_call">Return to call</string>
+    <string name="vrlauncher_starting_title">The phone is starting</string>
+    <string name="vrlauncher_starting_message">Apps open as soon as it is ready.</string>
     <string name="vrlauncher_safe_title">The home screen stopped working</string>
     <string name="vrlauncher_safe_message">It crashed three times in a row. The phone is still locked. Enter the admin PIN to continue.</string>
     <string name="vrlauncher_safe_choose">Try the home screen again, or remove the lock.</string>

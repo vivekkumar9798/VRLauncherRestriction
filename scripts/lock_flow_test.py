@@ -290,6 +290,7 @@ def prepare():
 
 def main():
     stock_restrictions = restrictions()
+    stock_home = home_app().splitlines()[-1].split("/")[0]
     adb("install", "-r", "-t", APK)
     if api() >= 33:
         # Otherwise YouTube's first-run notification prompt covers it, and the checks that it opened fail.
@@ -328,6 +329,11 @@ def main():
     wait_for_boot()
     check("locked again after a reboot", until(locked, 90), front())
     check("our home screen is in front after a reboot", until(lambda: "LauncherHomeActivity" in front()), front())
+    events = sh("logcat -d -b events | grep -E 'wm_create_activity|ssm_user_unlocked'")
+    check("the phone's own launcher never opens after a reboot", f"{stock_home}/" not in events, stock_home)
+    order = [line for line in events.splitlines() if "LauncherHomeActivity" in line or "ssm_user_unlocked" in line]
+    check("our home screen opens before the storage is unlocked",
+          bool(order) and "LauncherHomeActivity" in order[0], "\n".join(order[:2]))
     # Right after a reboot the emulator is busy for a minute; the home screen is in front but slow to draw.
     until(lambda: find(f"{APP}:id/vrlauncher_admin"), 120)
 

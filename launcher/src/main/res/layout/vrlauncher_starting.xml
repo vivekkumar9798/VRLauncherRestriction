@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/vrlauncher_circle_shape"
+        android:importantForAccessibility="no"
+        android:padding="18dp"
+        android:src="@drawable/vrlauncher_ic_lock"
+        android:tint="@color/vrlauncher_accent" />
+
+    <TextView
+        style="@style/vrlauncher_Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:gravity="center"
+        android:text="@string/vrlauncher_starting_title" />
+
+    <TextView
+        style="@style/vrlauncher_Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="@string/vrlauncher_starting_message" />
+
+    <TextView
+        android:id="@+id/vrlauncher_starting_emergency"
+        style="@style/vrlauncher_Tab"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="28dp"
+        android:layout_weight="0"
+        android:drawableStart="@drawable/vrlauncher_ic_call"
+        android:drawablePadding="10dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="24dp"
+        android:text="@string/vrlauncher_emergency"
+        android:visibility="gone" />
+</LinearLayout>
